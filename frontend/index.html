@@ -3,85 +3,37 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🍦 ColdChain Tracker - Chaîne du froid</title>
-  <!-- Tailwind CSS + Font Awesome + Police Google -->
+  <title>🍦 Chaîne du Froid - Accueil</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    * { font-family: 'Quicksand', sans-serif; }
-    .card-hover:hover { transform: translateY(-5px); transition: all 0.2s ease; }
-    .toast { position: fixed; bottom: 20px; right: 20px; z-index: 1000; }
+    body { background: linear-gradient(135deg, #fff5e6, #ffe0f0); }
+    .card { transition: transform 0.2s; border-radius: 2rem; }
+    .card:hover { transform: translateY(-8px); }
   </style>
 </head>
-<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
-
-  <div class="container mx-auto px-4 py-8 max-w-6xl">
-    <!-- En-tête cute -->
-    <div class="text-center mb-10">
-      <div class="inline-block p-3 bg-white rounded-full shadow-md mb-2">
-        <i class="fas fa-temperature-low text-4xl text-blue-500"></i>
-      </div>
-      <h1 class="text-4xl font-bold text-gray-800">🍧 Traçabilité de la Chaîne du Froid</h1>
-      <p class="text-gray-600 mt-2">Produits laitiers & yaourts — suivez la température de l'usine au consommateur</p>
-    </div>
-
-  
-    <!-- 3 cartes principales -->
-    <div class="grid md:grid-cols-3 gap-6">
-      <!-- Carte Usine -->
-      <div class="bg-white rounded-2xl shadow-lg p-5 card-hover border-t-4 border-pink-400">
-        <div class="flex items-center mb-3"><i class="fas fa-industry text-pink-500 text-2xl mr-2"></i><h2 class="text-xl font-bold">🏭 Usine</h2></div>
-        <p class="text-sm text-gray-500 mb-3">Enregistrer un nouveau lot</p>
-        <div class="space-y-3">
-          <input type="text" id="lotId" placeholder="ID du lot (ex: YAG101)" class="w-full border rounded-xl p-2">
-          <input type="date" id="fabDate" class="w-full border rounded-xl p-2">
-          <input type="date" id="expDate" class="w-full border rounded-xl p-2">
-          <div class="flex gap-2">
-            <input type="number" id="tempInit" placeholder="Temp. initiale (°C)" step="0.1" class="w-full border rounded-xl p-2">
-            <button id="createLotBtn" class="bg-pink-500 text-white px-4 rounded-xl font-semibold hover:bg-pink-600 transition"><i class="fas fa-plus"></i> Créer</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Carte Acteurs (relevé) -->
-      <div class="bg-white rounded-2xl shadow-lg p-5 card-hover border-t-4 border-green-400">
-        <div class="flex items-center mb-3"><i class="fas fa-truck text-green-500 text-2xl mr-2"></i><h2 class="text-xl font-bold">📦 Transport / Entrepôt / Magasin</h2></div>
-        <p class="text-sm text-gray-500 mb-3">Ajouter un relevé de température</p>
-        <div class="space-y-3">
-          <input type="text" id="releveLotId" placeholder="ID du lot" class="w-full border rounded-xl p-2">
-          <input type="number" id="releveTemp" placeholder="Température relevée (°C)" step="0.1" class="w-full border rounded-xl p-2">
-          <select id="releveActeur" class="w-full border rounded-xl p-2">
-            <option value="Transporteur">🚛 Transporteur</option>
-            <option value="Entrepôt">🏬 Entrepôt</option>
-            <option value="Supermarché">🛒 Supermarché</option>
-          </select>
-          <button id="addReleveBtn" class="bg-green-500 text-white w-full py-2 rounded-xl font-semibold hover:bg-green-600 transition"><i class="fas fa-thermometer-half"></i> Enregistrer relevé</button>
-        </div>
-      </div>
-
-      <!-- Carte Consultation -->
-      <div class="bg-white rounded-2xl shadow-lg p-5 card-hover border-t-4 border-purple-400">
-        <div class="flex items-center mb-3"><i class="fas fa-search text-purple-500 text-2xl mr-2"></i><h2 class="text-xl font-bold">🔍 Consommateur</h2></div>
-        <p class="text-sm text-gray-500 mb-3">Vérifier un lot</p>
-        <div class="space-y-3">
-          <input type="text" id="searchLotId" placeholder="ID du lot" class="w-full border rounded-xl p-2">
-          <button id="searchBtn" class="bg-purple-500 text-white w-full py-2 rounded-xl font-semibold hover:bg-purple-600 transition"><i class="fas fa-eye"></i> Consulter</button>
-        </div>
-        <div id="resultCard" class="mt-4 hidden p-3 rounded-xl bg-gray-50"></div>
-      </div>
-    </div>
-
-    <!-- Section historique détaillée -->
-    <div id="historySection" class="mt-8 bg-white rounded-2xl shadow-lg p-5 hidden">
-      <h3 class="font-bold text-lg mb-3"><i class="fas fa-history text-blue-500"></i> Historique complet des températures</h3>
-      <div id="historyList" class="space-y-2 max-h-96 overflow-y-auto"></div>
+<body class="min-h-screen flex items-center justify-center p-6">
+  <div class="text-center">
+    <i class="fas fa-snowflake text-7xl text-blue-400 mb-4"></i>
+    <h1 class="text-5xl font-bold text-gray-700 mb-2">🍧 Chaîne du Froid</h1>
+    <p class="text-gray-500 mb-10">Traçabilité des produits laitiers</p>
+    <div class="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+      <a href="usine.html" class="card bg-white p-6 shadow-lg hover:shadow-xl">
+        <i class="fas fa-industry text-5xl text-pink-400 mb-3"></i>
+        <h2 class="text-2xl font-bold">🏭 Usine</h2>
+        <p class="text-gray-500">Créer un lot</p>
+      </a>
+      <a href="transport.html" class="card bg-white p-6 shadow-lg hover:shadow-xl">
+        <i class="fas fa-truck text-5xl text-teal-400 mb-3"></i>
+        <h2 class="text-2xl font-bold">📦 Transport</h2>
+        <p class="text-gray-500">Ajouter un relevé</p>
+      </a>
+      <a href="consommateur.html" class="card bg-white p-6 shadow-lg hover:shadow-xl">
+        <i class="fas fa-search text-5xl text-purple-400 mb-3"></i>
+        <h2 class="text-2xl font-bold">🔍 Consommateur</h2>
+        <p class="text-gray-500">Vérifier un lot</p>
+      </a>
     </div>
   </div>
-
-  <div id="toast" class="toast bg-gray-800 text-white px-4 py-2 rounded-xl shadow-lg hidden transition-all"></div>
-
-  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
-  <script src="app.js"></script>
 </body>
 </html>
