@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.0;
+pragma solidity ^0.8.19;
 
 contract ControleFraicheur {
-    uint public SEUIL_CRITIQUE = 6; // 6°C
+    uint public SEUIL_CRITIQUE = 6;
 
     struct Releve {
         uint timestamp;
@@ -21,17 +21,10 @@ contract ControleFraicheur {
     mapping(string => Lot) public lots;
     string[] public allLotIds;
 
-    // Événements pour l'interface
     event LotCree(string id, uint dateFab, uint dateExp);
     event ReleveAjoute(string id, uint temperature, string acteur, bool conforme);
     event AlerteThermique(string id, uint temperature);
 
-    modifier lotExiste(string memory _id) {
-        require(bytes(lots[_id].id).length != 0, "Lot inexistant");
-        _;
-    }
-
-    // 1. Créer un lot (appelé par l'usine)
     function creerLot(
         string memory _id,
         uint _dateFabrication,
@@ -39,7 +32,7 @@ contract ControleFraicheur {
         uint _temperatureInitiale
     ) public {
         require(bytes(lots[_id].id).length == 0, "Lot deja existant");
-        require(_temperatureInitiale <= SEUIL_CRITIQUE, "Temperature initiale deja trop elevee");
+        require(_temperatureInitiale <= SEUIL_CRITIQUE, "Temperature initiale trop elevee");
 
         Lot storage nouveauLot = lots[_id];
         nouveauLot.id = _id;
@@ -47,7 +40,6 @@ contract ControleFraicheur {
         nouveauLot.dateExpiration = _dateExpiration;
         nouveauLot.conforme = true;
 
-        // Ajouter le premier relevé (usine)
         nouveauLot.historique.push(Releve({
             timestamp: block.timestamp,
             temperature: _temperatureInitiale,
@@ -58,22 +50,21 @@ contract ControleFraicheur {
         emit LotCree(_id, _dateFabrication, _dateExpiration);
     }
 
-    // 2. Ajouter un relevé de température (transporteur, entrepôt, supermarché)
     function ajouterReleve(
         string memory _id,
         uint _temperature,
         string memory _acteur
-    ) public lotExiste(_id) {
+    ) public {
+        require(bytes(lots[_id].id).length != 0, "Lot inexistant");
+        
         Lot storage lot = lots[_id];
         
-        // Ajout du relevé
         lot.historique.push(Releve({
             timestamp: block.timestamp,
             temperature: _temperature,
             acteur: _acteur
         }));
 
-        // Vérification de conformité
         if (_temperature > SEUIL_CRITIQUE && lot.conforme) {
             lot.conforme = false;
             emit AlerteThermique(_id, _temperature);
@@ -82,14 +73,14 @@ contract ControleFraicheur {
         emit ReleveAjoute(_id, _temperature, _acteur, lot.conforme);
     }
 
-    // 3. Obtenir les infos d'un lot
-    function getLotInfos(string memory _id) public view lotExiste(_id) returns (
+    function getLotInfos(string memory _id) public view returns (
         string memory id,
         uint dateFab,
         uint dateExp,
         bool conforme,
         uint nbReleves
     ) {
+        require(bytes(lots[_id].id).length != 0, "Lot inexistant");
         Lot storage lot = lots[_id];
         return (
             lot.id,
@@ -100,12 +91,12 @@ contract ControleFraicheur {
         );
     }
 
-    // 4. Obtenir tout l'historique des températures
-    function getHistorique(string memory _id) public view lotExiste(_id) returns (
+    function getHistorique(string memory _id) public view returns (
         uint[] memory timestamps,
         uint[] memory temperatures,
         string[] memory acteurs
     ) {
+        require(bytes(lots[_id].id).length != 0, "Lot inexistant");
         Lot storage lot = lots[_id];
         uint len = lot.historique.length;
         timestamps = new uint[](len);
@@ -120,7 +111,6 @@ contract ControleFraicheur {
         return (timestamps, temperatures, acteurs);
     }
 
-    // 5. Nombre total de lots (utile pour l'UI)
     function getNombreLots() public view returns (uint) {
         return allLotIds.length;
     }
